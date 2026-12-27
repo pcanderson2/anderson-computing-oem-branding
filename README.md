@@ -16,49 +16,58 @@ A white logo background works for both modes. Windows does not switch OEM logos 
 - Administrator access
 - Internet access
 
-The repository includes `anderson-logo.svg`. The script downloads it directly from this repository, renders the SVG, crops the artwork, converts it to a 120 × 120, 24-bit BMP, and deletes the temporary downloaded SVG. It does not require you to download or save a separate local copy of the logo.
+The repository includes `anderson-logo.svg`. The installer downloads it directly from this repository, renders and crops the artwork, converts it to a 120 × 120, 24-bit BMP, and deletes the temporary SVG. It does not require you to download or save a separate local copy of the logo.
 
 The SVG renderer supports the bundled logo's `<rect>` and absolute `M`, `L`, `C`, and `Z` path commands.
 
 ## Install
 
-Open **PowerShell** as Administrator, change to the downloaded repository folder, and run:
+Open **PowerShell as Administrator** and paste this entire block. It downloads the installer temporarily, runs it, and removes the downloaded script afterward; the installer separately downloads and removes the SVG.
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\set-anderson-oem-branding.ps1
+& {
+    $ErrorActionPreference = 'Stop'
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+    $installer = Join-Path $env:TEMP ("anderson-oem-{0}.ps1" -f [guid]::NewGuid())
+    try {
+        Invoke-WebRequest `
+            -Uri 'https://raw.githubusercontent.com/pcanderson2/anderson-computing-oem-branding/main/set-anderson-oem-branding.ps1' `
+            -OutFile $installer `
+            -UseBasicParsing
+        & $installer
+    }
+    finally {
+        Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
+    }
+}
 ```
 
-The script:
-
-- Requires Administrator privileges.
-- Converts the SVG logo to `C:\Windows\System32\AndersonComputing.bmp`.
-- Sets the OEM information registry values.
-- Adds the manufacturer and support URL shown in Windows.
-
-You can specify another public SVG URL explicitly:
-
-```powershell
-.\set-anderson-oem-branding.ps1 -LogoUrl "https://raw.githubusercontent.com/pcanderson2/anderson-computing-oem-branding/main/anderson-logo.svg"
-```
+The installer requires Administrator privileges, sets the manufacturer and support URL, and creates `C:\Windows\System32\AndersonComputing.bmp`. It replaces any existing OEM `Manufacturer`, `SupportURL`, and `Logo` values.
 
 ## Verify
 
-Open **Settings > System > About**. The manufacturer and support information may be shown in a manufacturer card or in another OEM-information section, depending on the Windows 11 build.
-
-To inspect the registry values:
+Paste this block into an Administrator PowerShell window to inspect the values and check that the BMP exists:
 
 ```powershell
-Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation'
+$oemKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation'
+Get-ItemProperty -Path $oemKey |
+    Select-Object Manufacturer, SupportURL, Logo
+Test-Path -LiteralPath "$env:WINDIR\System32\AndersonComputing.bmp"
 ```
+
+The manufacturer and support information appear in **Settings > System > About**, depending on the Windows 11 build.
 
 ## Remove branding
 
-Open PowerShell as Administrator:
+Paste this block into an Administrator PowerShell window. It removes only the three OEM values this installer sets and its BMP file, leaving other OEM information intact.
 
 ```powershell
-Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation' -Recurse -Force
-Remove-Item "$env:WINDIR\System32\AndersonComputing.bmp" -Force
+$oemKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation'
+Remove-ItemProperty -Path $oemKey -Name Manufacturer -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path $oemKey -Name SupportURL -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path $oemKey -Name Logo -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath "$env:WINDIR\System32\AndersonComputing.bmp" `
+    -Force -ErrorAction SilentlyContinue
 ```
 
 This script only changes OEM branding settings. It does not activate Windows, replace system licenses, or add a digital product key.
