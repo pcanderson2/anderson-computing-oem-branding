@@ -6,6 +6,7 @@ This adds Anderson Computing branding to Windows 11's **Settings > System > Abou
 
 - Manufacturer: `Anderson Computing`
 - Support website: `https://andersoncomputing.net`
+- Computer name: `AC-Computer`
 - Logo: one fixed BMP for both Windows light and dark modes
 
 A white logo background works for both modes. Windows does not switch OEM logos automatically based on the active theme.
@@ -42,7 +43,7 @@ Open **PowerShell as Administrator** and paste this entire block. It downloads t
 }
 ```
 
-The installer requires Administrator privileges, sets the manufacturer and support URL, and creates `C:\Windows\System32\AndersonComputing.bmp`. It replaces any existing OEM `Manufacturer`, `SupportURL`, and `Logo` values.
+The installer requires Administrator privileges, sets the manufacturer and support URL, creates `C:\Windows\System32\AndersonComputing.bmp`, and renames the PC to `AC-Computer`. Restart Windows after installation for the computer-name change to take effect. The installer replaces any existing OEM `Manufacturer`, `SupportURL`, and `Logo` values.
 
 ## Verify
 
@@ -55,7 +56,13 @@ Get-ItemProperty -Path $oemKey |
 Test-Path -LiteralPath "$env:WINDIR\System32\AndersonComputing.bmp"
 ```
 
-The manufacturer and support information appear in **Settings > System > About**, depending on the Windows 11 build.
+The OEM logo and manufacturer/support information appear in **Settings > System > About**, depending on the Windows 11 build. The logo does not change the desktop, sign-in screen, or boot screen.
+
+After restarting, paste this command into PowerShell to verify the computer name:
+
+```powershell
+hostname
+```
 
 ## Remove branding
 
@@ -69,5 +76,7 @@ Remove-ItemProperty -Path $oemKey -Name Logo -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath "$env:WINDIR\System32\AndersonComputing.bmp" `
     -Force -ErrorAction SilentlyContinue
 ```
+
+Removing the branding does not change the computer name back; rename it separately if needed.
 
 This script only changes OEM branding settings. It does not activate Windows, replace system licenses, or add a digital product key.

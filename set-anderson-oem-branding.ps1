@@ -310,5 +310,11 @@ Set-ItemProperty -Path $oemKey -Name Manufacturer -Value 'Anderson Computing'
 Set-ItemProperty -Path $oemKey -Name SupportURL -Value 'https://andersoncomputing.net'
 Set-ItemProperty -Path $oemKey -Name Logo -Value $destinationPath
 
+$computerName = 'AC-Computer'
+if ($env:COMPUTERNAME -ne $computerName) {
+    Rename-Computer -NewName $computerName -Force
+    Write-Host "Computer name set to $computerName. Restart Windows to apply it."
+}
+
 Write-Host "OEM branding installed."
 Write-Host "Logo: $destinationPath"
