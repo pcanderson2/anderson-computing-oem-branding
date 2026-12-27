@@ -15,9 +15,10 @@ A white logo background works for both modes. Windows does not switch OEM logos 
 - Windows 11
 - Administrator access
 - Internet access
-- Internet access
 
-The repository includes `anderson-logo.png`. The script downloads it directly from this repository, converts it to a 120 × 120, 24-bit BMP, and deletes the temporary downloaded image. It does not require you to download or save a separate local copy of the logo.
+The repository includes `anderson-logo.svg`. The script downloads it directly from this repository, renders the SVG, crops the artwork, converts it to a 120 × 120, 24-bit BMP, and deletes the temporary downloaded SVG. It does not require you to download or save a separate local copy of the logo.
+
+The SVG renderer supports the bundled logo's `<rect>` and absolute `M`, `L`, `C`, and `Z` path commands.
 
 ## Install
 
@@ -31,14 +32,14 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 The script:
 
 - Requires Administrator privileges.
-- Converts the source image to `C:\Windows\System32\AndersonComputing.bmp`.
+- Converts the SVG logo to `C:\Windows\System32\AndersonComputing.bmp`.
 - Sets the OEM information registry values.
 - Adds the manufacturer and support URL shown in Windows.
 
-You can specify another public image URL explicitly:
+You can specify another public SVG URL explicitly:
 
 ```powershell
-.\set-anderson-oem-branding.ps1 -LogoUrl "https://raw.githubusercontent.com/pcanderson2/anderson-computing-oem-branding/main/anderson-logo.png"
+.\set-anderson-oem-branding.ps1 -LogoUrl "https://raw.githubusercontent.com/pcanderson2/anderson-computing-oem-branding/main/anderson-logo.svg"
 ```
 
 ## Verify
