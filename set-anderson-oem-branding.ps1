@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter()]
-    [string]$LogoUrl = 'https://raw.githubusercontent.com/pcanderson2/anderson-windows-oem-branding/main/anderson-logo.png'
+    [string]$LogoUrl = 'https://raw.githubusercontent.com/pcanderson2/anderson-computing-oem-branding/main/anderson-logo.png'
 )
 
 $ErrorActionPreference = 'Stop'

@@ -15,9 +15,9 @@ A white logo background works for both modes. Windows does not switch OEM logos 
 - Windows 11
 - Administrator access
 - Internet access
-- The public GitHub repository must contain `anderson-logo.png`
+- Internet access
 
-The script downloads `anderson-logo.png` from the public repository, converts it to a 120 × 120, 24-bit BMP, and deletes the temporary downloaded image. It does not save or require a local copy of the logo on the Windows PC.
+The repository includes `anderson-logo.png`. The script downloads it directly from this repository, converts it to a 120 × 120, 24-bit BMP, and deletes the temporary downloaded image. It does not require you to download or save a separate local copy of the logo.
 
 ## Install
 
@@ -38,7 +38,7 @@ The script:
 You can specify another public image URL explicitly:
 
 ```powershell
-.\set-anderson-oem-branding.ps1 -LogoUrl "https://raw.githubusercontent.com/pcanderson2/anderson-windows-oem-branding/main/anderson-logo.png"
+.\set-anderson-oem-branding.ps1 -LogoUrl "https://raw.githubusercontent.com/pcanderson2/anderson-computing-oem-branding/main/anderson-logo.png"
 ```
 
 ## Verify
